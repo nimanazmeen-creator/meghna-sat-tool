@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meghna-Sat 1 | Collision Avoidance Tool</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #0b0f19; color: #e2e8f0; margin: 0; padding: 15px; }
+        .container { max-width: 500px; margin: auto; background: #161e31; padding: 20px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        h2 { color: #38bdf8; text-align: center; margin-top: 0; }
+        label { display: block; margin-top: 12px; font-size: 14px; color: #94a3b8; }
+        input { width: 100%; padding: 10px; margin-top: 5px; border-radius: 5px; border: 1px solid #334155; background: #0f172a; color: white; box-sizing: border-box; font-size: 16px; }
+        button { width: 100%; padding: 12px; margin-top: 20px; background: #0284c7; color: white; border: none; border-radius: 5px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        button:hover { background: #0369a1; }
+        .result-box { margin-top: 20px; padding: 15px; border-radius: 8px; display: none; }
+        .red { background: #450a0a; border: 1px solid #ef4444; color: #fca5a5; }
+        .yellow { background: #422006; border: 1px solid #eab308; color: #fde047; }
+        .green { background: #052e16; border: 1px solid #22c55e; color: #86efac; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>🛰️ Meghna-Sat 1 Risk Tool</h2>
+    <p style="font-size: 12px; text-align: center; color: #64748b;">Alert ID: CDM-2026-884 | Uncertainty: ±650m</p>
+
+    <label>Miss Distance (meters):</label>
+    <input type="number" id="missDist" placeholder="e.g., 450">
+
+    <label>Collision Probability (Pc):</label>
+    <input type="number" step="any" id="pc" placeholder="e.g., 0.0005">
+
+    <label>Remaining Fuel (kg or %):</label>
+    <input type="number" step="any" id="fuel" placeholder="e.g., 15">
+
+    <label>Next Radar Update in (minutes):</label>
+    <input type="number" id="radarTime" placeholder="e.g., 40">
+
+    <label>Burn Upload Deadline in (minutes):</label>
+    <input type="number" id="burnDeadline" placeholder="e.g., 30">
+
+    <button onclick="evaluateRisk()">Analyze Risk & Recommend Action</button>
+
+    <div id="result" class="result-box"></div>
+</div>
+
+<script>
+function evaluateRisk() {
+    const dist = parseFloat(document.getElementById('missDist').value);
+    const pc = parseFloat(document.getElementById('pc').value);
+    const fuel = parseFloat(document.getElementById('fuel').value);
+    const radar = parseFloat(document.getElementById('radarTime').value);
+    const deadline = parseFloat(document.getElementById('burnDeadline').value);
+    const resBox = document.getElementById('result');
+
+    if (isNaN(dist) || isNaN(pc) || isNaN(fuel) || isNaN(radar) || isNaN(deadline)) {
+        alert("Please enter all values!");
+        return;
+    }
+
+    resBox.style.display = "block";
+    resBox.className = "result-box";
+
+    // Basic Decision Logic (Can be tuned with exact Starter Pack numbers)
+    if (pc >= 0.0001 && dist <= 650 && deadline <= radar) {
+        resBox.classList.add("red");
+        resBox.innerHTML = `<strong>🚨 HIGH RISK: IMMEDIATE AVOIDANCE BURN</strong><br><br>
+        <b>Logic:</b> Miss distance (${dist}m) is within ±650m uncertainty, Pc (${pc}) is critical, and burn deadline (${deadline}m) arrives before next radar update (${radar}m).<br><br>
+        <b>Next Exact Checks:</b><br>1. Verify fuel (${fuel}) is sufficient for delta-V.<br>2. Lock thruster orientation & upload burn command immediately.`;
+    } else if (pc >= 0.00001 || dist <= 1500) {
+        resBox.classList.add("yellow");
+        resBox.innerHTML = `<strong>⚠️ MODERATE RISK: PREP & WAIT FOR FRESH RADAR</strong><br><br>
+        <b>Logic:</b> Elevated risk detected, but burn deadline (${deadline}m) allows waiting for the next radar update (${radar}m).<br><br>
+        <b>Next Exact Checks:</b><br>1. Calculate standby burn trajectory.<br>2. Re-run tool immediately after radar update.`;
+    } else {
+        resBox.classList.add("green");
+        resBox.innerHTML = `<strong>✅ LOW RISK: MONITOR ONLY</strong><br><br>
+        <b>Logic:</b> Miss distance (${dist}m) is safely outside ±650m uncertainty and Pc (${pc}) is below threshold.<br><br>
+        <b>Next Exact Checks:</b><br>1. Log CDM-2026-884 status.<br>2. Continue routine telemetry watch.`;
+    }
+}
+</script>
+</body>
+</html>
